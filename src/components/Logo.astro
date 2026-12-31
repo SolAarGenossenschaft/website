@@ -7,7 +7,7 @@ interface Props {
 const { class: className, white = false } = Astro.props;
 ---
 
-<span role="img" aria-label="SolAar" class:list={['font-logo inline-flex items-center leading-none font-normal tracking-[0.08em]', className]}>
+<span role="img" aria-label="SolAar" class:list={['font-logo inline-flex items-center leading-none font-bold tracking-[0.08em]', className]}>
   <span aria-hidden="true" class:list={[!white && 'text-red']}>S</span>
   <svg aria-hidden="true" class="mx-0.5 size-[max(0.667em,14px)]" viewBox="0 0 24 24" fill="none">
     <circle cx="12" cy="12" r="4" fill="#e9c451"></circle>

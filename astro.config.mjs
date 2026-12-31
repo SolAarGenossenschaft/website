@@ -41,9 +41,9 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: 'Bebas Neue',
-      cssVariable: '--font-bebas-neue',
-      weights: [400],
+      name: 'Arimo',
+      cssVariable: '--font-arimo',
+      weights: [400, 700],
       styles: ['normal'],
       subsets: ['latin'],
     },

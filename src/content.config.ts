@@ -67,7 +67,6 @@ const documents = defineCollection({
   schema: z.object({
     title: z.string(),
     file: z.string(),
-    group: z.enum(['Genossenschaft', 'Firmware']),
     order: z.number(),
   }),
 });
