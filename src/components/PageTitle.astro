@@ -1,0 +1,10 @@
+---
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  eyebrow: string;
+}
+---
+
+<Eyebrow class="text-blue">{Astro.props.eyebrow}</Eyebrow>
+<h1 class="font-heading text-navy mt-4 text-4xl leading-tight font-light md:text-6xl"><slot /></h1>

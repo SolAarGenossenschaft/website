@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import ButtonLink from '../components/ButtonLink.astro';
+import PageTitle from '../components/PageTitle.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Base from '../layouts/Base.astro';
+
+export const prerender = true;
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Projekte · SolAar"
+  description="Solaranlagen, die Mitglieder der Genossenschaft SolAar mit uns selber gebaut haben."
+>
+  <div class="bg-mist">
+    <div class="mx-auto max-w-7xl pt-12 pb-16 md:pt-20">
+      <div class="px-7 pb-12 md:px-12"><PageTitle eyebrow="Realisierte Anlagen">Unsere Projekte</PageTitle></div>
+      <div class="grid gap-0.5 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => <ProjectCard project={project} heading="h2" />)}
+        <div class="bg-navy flex flex-col items-start justify-center gap-8 px-7 py-12 text-white md:px-8 md:col-span-2">
+          <p class="font-heading text-3xl leading-snug font-light">Baust du die nächste?</p>
+          <ButtonLink href="/offerte" data-enquiry>Offerte anfragen</ButtonLink>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>

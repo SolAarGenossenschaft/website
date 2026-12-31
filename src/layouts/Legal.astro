@@ -1,0 +1,40 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageTitle from '../components/PageTitle.astro';
+import Base from './Base.astro';
+
+interface Props {
+  id: 'impressum' | 'datenschutz';
+}
+const entry = (await getEntry('legal', Astro.props.id))!;
+const { Content } = await render(entry);
+---
+
+<Base title={`${entry.data.title} · SolAar`} description={entry.data.description}>
+  <div class="mx-auto max-w-3xl px-7 py-12 md:py-20">
+    <PageTitle eyebrow="Rechtliches">{entry.data.title}</PageTitle>
+    <div class="text mt-10 leading-8"><Content /></div>
+  </div>
+</Base>
+
+<style>
+  .text :global(h2) {
+    margin: 2.5rem 0 0.75rem;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    color: var(--navy);
+  }
+  .text :global(p),
+  .text :global(ul) {
+    margin-top: 1rem;
+  }
+  .text :global(ul) {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .text :global(a) {
+    color: var(--blue);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

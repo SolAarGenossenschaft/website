@@ -7,11 +7,23 @@ import tailwindcss from '@tailwindcss/vite';
 // "secret" means: read when the server starts, never baked into the build.
 const runtime = { context: 'server', access: 'secret' };
 
+const moved = (destination) => ({ status: 301, destination });
+
 export default defineConfig({
   site: 'https://www.solaar.ch',
   output: 'server',
   adapter: node({ mode: 'standalone', bodySizeLimit: 131072 }),
-  integrations: [svelte(), sitemap()],
+  // The sitemap names the pages as the canonical links do, without a final slash.
+  integrations: [svelte(), sitemap({ serialize: (item) => ({ ...item, url: item.url.replace(/(?<!\.ch)\/$/, '') }) })],
+  // Addresses of the old website.
+  redirects: {
+    '/selbstbau': moved('/#mitglied'),
+    '/referenzen': moved('/projekte'),
+    '/galerie': moved('/projekte'),
+    '/kontakt': moved('/#kontakt'),
+    '/mitglied-werden': moved('/offerte?mitglied=1'),
+    '/über-uns': moved('/#team'),
+  },
   security: {
     allowedDomains: [
       { hostname: 'www.solaar.ch', protocol: 'https' },

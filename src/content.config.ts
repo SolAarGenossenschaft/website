@@ -26,7 +26,7 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      canton: z.enum(['Aargau', 'Solothurn']),
+      canton: z.enum(['Aargau', 'Bern', 'Solothurn']),
       year: z.number().int().optional(),
       kwp: z.number(),
       kwh: z.number().optional(),
@@ -71,4 +71,10 @@ const documents = defineCollection({
   }),
 });
 
-export const collections = { home, projects, team, figures, contact, documents };
+/** Impressum and Datenschutz. */
+const legal = defineCollection({
+  loader: glob({ pattern: '{impressum,datenschutz}.md', base: './src/content' }),
+  schema: z.object({ title: z.string(), description: z.string() }),
+});
+
+export const collections = { home, projects, team, figures, contact, documents, legal };

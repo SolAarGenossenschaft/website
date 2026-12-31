@@ -5,8 +5,9 @@ import { Image } from 'astro:assets';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  heading?: 'h2' | 'h3';
 }
-const { project } = Astro.props;
+const { project, heading: Heading = 'h3' } = Astro.props;
 const { title, canton, year, kwp, kwh, images } = project.data;
 const { Content } = await render(project);
 const values = [
@@ -27,7 +28,7 @@ const values = [
     <p class="text-navy/75 mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
       <span class="bg-yellow size-2"></span>{[canton, year].filter(Boolean).join(' · ')}
     </p>
-    <h3 class="font-heading font-light text-navy mt-6 mb-2 text-2xl leading-[1.25]">{title}</h3>
+    <Heading class="font-heading font-light text-navy mt-6 mb-2 text-2xl leading-[1.25]">{title}</Heading>
     <div class="text-navy/75 text-sm leading-7"><Content /></div>
     <dl class="mt-5 flex gap-6">
       {
