@@ -7,6 +7,13 @@ Zweig `main` wird geprüft und danach automatisch veröffentlicht.
 **Dieses Repository ist öffentlich.** Keine Passwörter, privaten Adressen oder
 Telefonnummern eintragen: Auch gelöschte Inhalte bleiben im Verlauf sichtbar.
 
+## Vorschau
+
+Bis zur Umstellung von www.solaar.ch erscheint jede Änderung am Zweig `main`
+auf <https://solaar-web.k8s.oetiker.dev>, von selbst einige Minuten nach dem
+Mergen. Suchmaschinen sind dort ausgesperrt. Das Formular funktioniert, seine
+Anfragen gehen aber an eine Testadresse und nicht an kontakt@solaar.ch.
+
 ## Wo steht was?
 
 | Inhalt | Datei oder Ordner |
