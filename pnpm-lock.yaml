@@ -23,12 +23,21 @@ importers:
       astro:
         specifier: ^7.5.5
         version: 7.5.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       nodemailer:
         specifier: ^11.4.1
         version: 11.4.1
       svelte:
         specifier: ^5.64.0
         version: 5.64.0
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
+      tailwind-variants:
+        specifier: ^3.3.1
+        version: 3.3.1(tailwind-merge@3.7.3)(tailwindcss@4.3.5)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -60,15 +69,6 @@ importers:
       bits-ui:
         specifier: ^2.24.5
         version: 2.24.5(@internationalized/date@3.12.4)(svelte@5.64.0)
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      tailwind-merge:
-        specifier: ^3.7.3
-        version: 3.7.3
-      tailwind-variants:
-        specifier: ^3.3.1
-        version: 3.3.1(tailwind-merge@3.7.3)(tailwindcss@4.3.5)
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
