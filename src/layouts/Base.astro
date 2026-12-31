@@ -1,14 +1,17 @@
 ---
 import '../styles/global.css';
 import { Font } from 'astro:assets';
+import EnquiryDialog from '../components/EnquiryDialog.svelte';
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** The page /offerte shows the form itself and needs no dialog. */
+  dialog?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, dialog = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
 ---
 
@@ -35,5 +38,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
     <Nav />
     <main id="inhalt" tabindex="-1" class="grow pt-14 outline-none md:pt-16"><slot /></main>
     <Footer />
+    {dialog && <EnquiryDialog client:load />}
   </body>
 </html>

@@ -12,6 +12,16 @@ describe('isSuspicious', () => {
     data.delete('startedAt');
     expect(isSuspicious(data, NOW)).toBe(true);
   });
+  // With JavaScript both times come from the visitor's clock, which can be wrong.
+  it.each([[3_600_000, 2999, true], [3_600_000, 3000, false], [-3_600_000, 2999, true], [-3_600_000, 3000, false]])(
+    'visitor clock off by %s ms, form open for %s ms',
+    (offset, open, bad) => {
+      const sentAt = NOW + offset;
+      expect(isSuspicious(form({ startedAt: String(sentAt - open), sentAt: String(sentAt) }), NOW)).toBe(bad);
+    },
+  );
+  it('notices a sentAt that is no number', () =>
+    expect(isSuspicious(form({ sentAt: 'abc' }), NOW)).toBe(true));
 });
 
 describe('RateLimiter', () => {

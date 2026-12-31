@@ -1,4 +1,12 @@
  - Neue Website von SolAar: Startseite mit den Abschnitten Was wir tun,
-   Projekte, Angebot, Team, Mitglied werden und Kontakt. Der Knopf
-   "Offerte anfragen" führt noch auf eine Seite, die es erst mit dem
-   Formular gibt.
+   Projekte, Angebot, Team, Mitglied werden und Kontakt.
+
+ - Der Knopf "Offerte anfragen" öffnet ein Formular, das die Anfrage per
+   E-Mail an kontakt@solaar.ch schickt; auch die Mitgliedschaft lässt sich
+   dort beantragen. "Danke für deine Anfrage" erscheint erst, wenn der
+   Mailserver die Nachricht angenommen hat. Klappt der Versand nicht, bleiben
+   die Angaben stehen und das Formular nennt kontakt@solaar.ch.
+
+ - Das Formular gibt es auch als eigene Seite unter /offerte, zum Verlinken
+   in E-Mails. Mit /offerte?mitglied=1 ist die Mitgliedschaft schon
+   angekreuzt.

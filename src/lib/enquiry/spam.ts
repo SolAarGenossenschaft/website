@@ -1,11 +1,19 @@
 const MIN_FILL_TIME_MS = 3000;
 
-/** The trap field is filled, or the form was sent faster than a person can type. */
+const time = (value: FormDataEntryValue | null) =>
+  typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+
+/**
+ * The trap field is filled, or the form was sent faster than a person can type.
+ * `startedAt` comes from our clock on the page /offerte. With JavaScript it comes
+ * from the visitor's clock, which can be wrong: then `sentAt` from the same clock
+ * takes the place of `now`.
+ */
 export function isSuspicious(data: FormData, now: number): boolean {
   if (data.get('website')) return true;
-  const startedAt = data.get('startedAt');
-  if (typeof startedAt !== 'string' || !/^\d+$/.test(startedAt)) return true;
-  return now - Number(startedAt) < MIN_FILL_TIME_MS;
+  const end = data.has('sentAt') ? time(data.get('sentAt')) : now;
+  // Written so that a missing or unreadable time (NaN) is suspicious too.
+  return !(end - time(data.get('startedAt')) >= MIN_FILL_TIME_MS);
 }
 
 /** At most `max` calls per key within any `windowMs`. */

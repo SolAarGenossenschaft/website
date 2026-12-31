@@ -1,0 +1,48 @@
+---
+import EnquiryForm from '../components/EnquiryForm.svelte';
+import Base from '../layouts/Base.astro';
+import { HTTP_STATUS, readForm, type Result } from '$lib/enquiry/handle';
+import { MAX_BODY_BYTES, processForm } from '$lib/enquiry/server';
+
+// The form as a normal page: for links in emails and for visitors without JavaScript.
+let result: Result | undefined;
+let values: Record<string, string | string[]> = {};
+
+if (Astro.request.method === 'POST') {
+  const data = await readForm(Astro.request, MAX_BODY_BYTES);
+  if (data instanceof FormData) {
+    result = await processForm(data, Astro.request, Astro.clientAddress);
+    if (result.status === 'sent') return Astro.redirect('/offerte?gesendet=1', 303);
+    for (const name of new Set(data.keys())) {
+      const strings = data.getAll(name).filter((value) => typeof value === 'string');
+      values[name] = name === 'interests' ? strings : (strings[0] ?? '');
+    }
+  } else {
+    result = data;
+  }
+  Astro.response.status = HTTP_STATUS[result.status];
+} else if (Astro.url.searchParams.has('gesendet')) {
+  result = { status: 'sent' };
+}
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+<Base
+  title="Offerte anfragen · SolAar"
+  description="Frag eine Offerte für deine Solaranlage im Selbstbau an oder werde Mitglied der Genossenschaft SolAar."
+  dialog={false}
+>
+  <div class="mx-auto max-w-3xl px-4 py-12 md:py-20">
+    <div class="bg-yellow p-6 sm:p-10">
+      <h1 class="font-heading text-navy mb-8 text-4xl font-light md:text-5xl">Offerte anfragen</h1>
+      <EnquiryForm
+        client:load
+        values={values}
+        result={result}
+        startedAt={Date.now()}
+        membership={Astro.url.searchParams.has('mitglied')}
+      />
+    </div>
+  </div>
+</Base>
