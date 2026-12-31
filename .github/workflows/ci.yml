@@ -13,9 +13,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  IMAGE: harbor.oetiker.ch/solaar/website
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -68,9 +65,10 @@ jobs:
           name: image
       - name: Push the image to Harbor
         env:
+          TARGET: harbor.oetiker.ch/solaar/website
           HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
           HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
         run: |
-          podman login --username "$HARBOR_USERNAME" --password-stdin "${IMAGE%%/*}" <<<"$HARBOR_PASSWORD"
+          podman login --username "$HARBOR_USERNAME" --password-stdin "${TARGET%%/*}" <<<"$HARBOR_PASSWORD"
           # The cluster picks up tags of the form edge-<commit> by itself.
-          skopeo copy oci-archive:image.tar "docker://$IMAGE:edge-${GITHUB_SHA::7}"
+          skopeo copy oci-archive:image.tar "docker://$TARGET:edge-${GITHUB_SHA::7}"
