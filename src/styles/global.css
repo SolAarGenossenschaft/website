@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* bits-ui marks open and closed parts with data-state */
+@custom-variant data-open (&:where([data-state='open'], [data-open]:not([data-open='false'])));
+@custom-variant data-closed (&:where([data-state='closed'], [data-closed]:not([data-closed='false'])));
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --navy: #0a1f38;
+  --blue: #1b5886;
+  --red: #e63329;
+  --yellow: #e9c451;
+  --blue-grey: #607d8b;
+  /* the blue-grey, darkened until small white text on it is readable */
+  --blue-grey-deep: #566f7c;
+  --light: #f5f8fc;
+
+  --radius: 0px;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: var(--navy);
+  --primary: var(--yellow);
+  --primary-foreground: var(--navy);
+  --secondary: var(--light);
+  --secondary-foreground: var(--navy);
+  --muted: var(--light);
+  --muted-foreground: #4b5b6b;
+  --accent: var(--light);
+  --accent-foreground: var(--navy);
+  --destructive: #a3150d;
+  --border: #d5dde5;
+  --input: #8896a4;
+  --ring: var(--blue);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), sans-serif;
+  --font-logo: var(--font-bebas-neue), sans-serif;
+  --font-heading: var(--font-ubuntu), sans-serif;
+
+  --color-navy: var(--navy);
+  --color-blue: var(--blue);
+  --color-red: var(--red);
+  --color-yellow: var(--yellow);
+  --color-blue-grey: var(--blue-grey);
+  --color-blue-grey-deep: var(--blue-grey-deep);
+  --color-light: var(--light);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    /* the navigation is fixed: keep jump targets clear of it */
+    scroll-padding-top: 4rem;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}

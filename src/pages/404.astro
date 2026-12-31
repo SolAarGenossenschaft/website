@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+
+export const prerender = true;
+---
+
+<Base title="Seite nicht gefunden · SolAar" description="Diese Seite gibt es nicht.">
+  <div class="mx-auto max-w-3xl px-7 py-24 md:py-40">
+    <p class="text-blue text-xs font-semibold tracking-[0.24em] uppercase">Fehler 404</p>
+    <h1 class="font-heading text-navy mt-6 text-4xl font-light md:text-6xl">Diese Seite gibt es nicht</h1>
+    <p class="mt-8 max-w-md leading-8">
+      Vielleicht ist sie umgezogen, oder die Adresse enthält einen Tippfehler.
+    </p>
+    <a
+      href="/"
+      class="bg-yellow text-navy hover:bg-navy mt-10 inline-block px-8 py-4 text-xs font-bold tracking-[0.15em] uppercase transition-colors hover:text-white"
+    >
+      Zur Startseite
+    </a>
+  </div>
+</Base>

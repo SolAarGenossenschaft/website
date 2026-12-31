@@ -1,0 +1,35 @@
+---
+import Logo from './Logo.astro';
+import MobileMenu from './MobileMenu.svelte';
+import { navigation } from '$lib/navigation';
+---
+
+<nav aria-label="Hauptnavigation" class="fixed inset-x-0 top-0 z-40 bg-white shadow-sm">
+  <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 min-[480px]:px-8 md:h-16">
+    <a href="/" aria-label="SolAar, zur Startseite"><Logo class="text-2xl md:text-3xl" /></a>
+    <ul class="hidden gap-6 lg:flex xl:gap-8">
+      {
+        navigation.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              class="text-navy/80 hover:text-navy text-[0.78rem] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition-colors"
+            >
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="flex items-center gap-1">
+      <a
+        href="/offerte"
+        data-enquiry
+        class="bg-yellow text-navy hover:bg-navy px-3 py-3 text-[0.68rem] font-bold tracking-[0.1em] whitespace-nowrap uppercase transition-colors hover:text-white min-[480px]:px-6 min-[480px]:tracking-[0.16em] lg:text-xs lg:font-semibold"
+      >
+        Offerte anfragen
+      </a>
+      <div class="lg:hidden"><MobileMenu client:load /></div>
+    </div>
+  </div>
+</nav>

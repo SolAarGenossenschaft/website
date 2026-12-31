@@ -1,0 +1,19 @@
+---
+import Logo from './Logo.astro';
+---
+
+<footer class="bg-blue-grey-deep text-white">
+  <div
+    class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 border-t-2 border-white/10 px-7 py-6 md:flex-row md:px-12"
+  >
+    <div class="flex items-center gap-2">
+      <Logo class="text-lg" />
+      <span class="font-logo text-sm tracking-[0.14em]">GENOSSENSCHAFT</span>
+    </div>
+    <p class="text-center text-xs tracking-[0.025em]">
+      © {new Date().getFullYear()} · Alle Rechte vorbehalten ·{' '}
+      <a href="/impressum" class="underline-offset-4 hover:underline">Impressum</a>{' · '}
+      <a href="/datenschutz" class="underline-offset-4 hover:underline">Datenschutz</a>
+    </p>
+  </div>
+</footer>
