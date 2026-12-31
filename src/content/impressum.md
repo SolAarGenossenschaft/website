@@ -1,6 +1,4 @@
 ---
-# PLATZHALTER: Entwurf, von SolAar noch nicht freigegeben
-# PLATZHALTER: Handelsregister-Nummer (UID) ergänzen, falls gewünscht
 title: Impressum
 description: Wer hinter der Website der SolAar Genossenschaft steht.
 ---

@@ -1,5 +1,4 @@
 ---
-# PLATZHALTER: Entwurf, von SolAar noch nicht freigegeben
 title: Datenschutz
 description: Welche Daten die Website der SolAar Genossenschaft verarbeitet und wozu.
 ---
