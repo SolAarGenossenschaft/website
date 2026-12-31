@@ -1,0 +1,48 @@
+---
+import { getEntry } from 'astro:content';
+import Eyebrow from '../Eyebrow.astro';
+
+const { eyebrow, title, items, listTitle, list } = (await getEntry('home', 'mitglied'))!.data;
+---
+
+<section id="mitglied" class="bg-light">
+  <div class="mx-auto max-w-7xl">
+    <div class="px-7 py-12 md:px-12">
+      <Eyebrow class="text-blue">{eyebrow}</Eyebrow>
+      <h2 class="font-heading font-light text-navy mt-3 text-3xl leading-[1.25] min-[480px]:text-4xl md:text-5xl md:leading-[1.25]">
+        {title.map((line) => <span class="block">{line}</span>)}
+      </h2>
+    </div>
+    <ol class="bg-blue-grey border-blue-grey grid gap-0.5 border-y-2 md:grid-cols-3">
+      {
+        items.map(({ title, text, note }, i) => (
+          <li class="bg-mist px-7 py-10 md:px-8">
+            <div data-step={String(i + 1).padStart(2, '0')} class="font-logo before:text-yellow text-7xl leading-none before:content-[attr(data-step)]" />
+            <h3 class="font-heading font-light text-navy mt-6 mb-3 text-2xl leading-[1.25]">{title}</h3>
+            <p class="text-navy/80 text-sm leading-7">{text}</p>
+            <p class="border-yellow text-navy/80 mt-6 border-t-2 pt-6 text-xs font-semibold tracking-[0.14em] uppercase">
+              {note}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="px-7 pt-18 pb-12 md:px-12">
+      <h3 class="font-heading font-light text-navy text-2xl leading-8">{listTitle}</h3>
+      <ul class="mt-8 grid gap-x-6 gap-y-5 min-[600px]:grid-cols-2 lg:grid-cols-4">
+        {
+          list.map((item) => (
+            <li class="text-navy/80 flex gap-3 text-sm leading-6">
+              <span class="bg-yellow mt-0.5 flex size-5 shrink-0 items-center justify-center">
+                <svg aria-hidden="true" class="size-2.5 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M1 5l3 3 5-6" />
+                </svg>
+              </span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

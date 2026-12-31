@@ -1,16 +1,18 @@
 ---
 interface Props {
   class?: string;
+  /** All white, for dark backgrounds */
+  white?: boolean;
 }
-const { class: className } = Astro.props;
+const { class: className, white = false } = Astro.props;
 ---
 
 <span role="img" aria-label="SolAar" class:list={['font-logo inline-flex items-center leading-none font-normal tracking-[0.08em]', className]}>
-  <span aria-hidden="true" class="text-red">S</span>
+  <span aria-hidden="true" class:list={[!white && 'text-red']}>S</span>
   <svg aria-hidden="true" class="mx-0.5 size-[max(0.667em,14px)]" viewBox="0 0 24 24" fill="none">
     <circle cx="12" cy="12" r="4" fill="#e9c451"></circle>
     <path d="M12 2L12 5M12 19L12 22M2 12L5 12M19 12L22 12M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M4.93 19.07L7.05 16.95M16.95 7.05L19.07 4.93" stroke="#e9c451" stroke-width="2.2" stroke-linecap="round"></path>
   </svg>
-  <span aria-hidden="true" class="text-red">l</span>
-  <span aria-hidden="true" class="text-blue ml-0.5">Aar</span>
+  <span aria-hidden="true" class:list={[!white && 'text-red']}>l</span>
+  <span aria-hidden="true" class:list={['ml-0.5', !white && 'text-blue']}>Aar</span>
 </span>

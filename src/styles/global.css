@@ -15,6 +15,7 @@
   /* the blue-grey, darkened until small white text on it is readable */
   --blue-grey-deep: #566f7c;
   --light: #f5f8fc;
+  --mist: #cfd8dc;
 
   --radius: 0px;
   --background: #ffffff;
@@ -49,6 +50,7 @@
   --color-blue-grey: var(--blue-grey);
   --color-blue-grey-deep: var(--blue-grey-deep);
   --color-light: var(--light);
+  --color-mist: var(--mist);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -1,0 +1,3 @@
+- { id: agb, title: Allgemeine Geschäftsbedingungen, file: SolAar_AGB_Version1_5.pdf, group: Genossenschaft, order: 1 }
+- { id: statuten, title: Statuten, file: SolAar_Statuten_20220511.pdf, group: Genossenschaft, order: 2 }
+- { id: leitfaden, title: Leitfaden Selbstbau, file: Leitfaden_Selbstbau.pdf, group: Genossenschaft, order: 3 }

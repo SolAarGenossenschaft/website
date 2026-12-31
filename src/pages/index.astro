@@ -1,13 +1,29 @@
 ---
+import Angebot from '../components/sections/Angebot.astro';
+import Figures from '../components/sections/Figures.astro';
+import Hero from '../components/sections/Hero.astro';
+import Kontakt from '../components/sections/Kontakt.astro';
+import Mitglied from '../components/sections/Mitglied.astro';
+import Projects from '../components/sections/Projects.astro';
+import Quote from '../components/sections/Quote.astro';
+import Team from '../components/sections/Team.astro';
+import WasWirTun from '../components/sections/WasWirTun.astro';
 import Base from '../layouts/Base.astro';
 
 export const prerender = true;
-const sections = ['was-wir-tun', 'projekte', 'angebot', 'team', 'mitglied', 'kontakt'];
 ---
 
 <Base
-  title="SolAar · Solarstrom im Selbstbau"
-  description="SolAar ist die Selbstbau-Genossenschaft für Photovoltaik in Solothurn und Aargau."
+  title="SolAar · Solaranlagen im Selbstbau"
+  description="SolAar ist die Photovoltaik-Selbstbaugenossenschaft in Solothurn und Aargau: Wir helfen dir, deine Solaranlage, Batterie oder Ladestation selber zu bauen."
 >
-  {sections.map((id) => <section id={id} class="min-h-screen" />)}
+  <Hero />
+  <Figures />
+  <WasWirTun />
+  <Quote />
+  <Projects />
+  <Angebot />
+  <Team />
+  <Mitglied />
+  <Kontakt />
 </Base>

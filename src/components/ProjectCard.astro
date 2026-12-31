@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const { title, canton, year, kwp, kwh, images } = project.data;
+const { Content } = await render(project);
+const values = [
+  { label: 'Leistung', value: `${kwp} kWp` },
+  ...(kwh ? [{ label: 'Speicher', value: `${kwh} kWh` }] : []),
+];
+---
+
+<article class="bg-light flex flex-col">
+  <Image
+    src={images[0]}
+    alt={`Photovoltaikanlage: ${title}`}
+    widths={[480, 860, 1280]}
+    sizes="(min-width: 768px) 33vw, 100vw"
+    class="border-blue-grey h-56 w-full border-b-2 object-cover"
+  />
+  <div class="px-7 py-8 md:px-8">
+    <p class="text-navy/75 mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
+      <span class="bg-yellow size-2"></span>{[canton, year].filter(Boolean).join(' · ')}
+    </p>
+    <h3 class="font-heading font-light text-navy mt-6 mb-2 text-2xl leading-[1.25]">{title}</h3>
+    <div class="text-navy/75 text-sm leading-7"><Content /></div>
+    <dl class="mt-5 flex gap-6">
+      {
+        values.map(({ label, value }) => (
+          <div class="flex flex-col-reverse">
+            <dt class="text-xs font-medium tracking-[0.08em] uppercase">{label}</dt>
+            <dd class="font-heading text-blue text-xl leading-7 font-normal">{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</article>

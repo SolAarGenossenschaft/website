@@ -1,0 +1,49 @@
+---
+import { getEntry, render } from 'astro:content';
+import ButtonLink from '../ButtonLink.astro';
+import Eyebrow from '../Eyebrow.astro';
+
+const entry = (await getEntry('home', 'kontakt'))!;
+const { Content } = await render(entry);
+const { eyebrow, title, accent } = entry.data;
+const { email, locations } = (await getEntry('contact', 'solaar'))!.data;
+const label = 'mb-1 text-xs leading-4 font-semibold tracking-[0.14em] uppercase';
+---
+
+<section id="kontakt" class="bg-blue-grey-deep border-blue-grey border-t-2 text-white">
+  <div class="mx-auto grid max-w-7xl md:grid-cols-2">
+    <div class="px-7 py-16 md:px-12 md:py-24 lg:px-14">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 class="font-heading font-light mt-12 mb-8 text-4xl leading-[1.05] md:text-5xl lg:text-6xl lg:leading-[1.05]">
+        {title.map((line) => <span class="block">{line}</span>)}
+        <span class="text-yellow block">{accent}</span>
+      </h2>
+      <div class="max-w-sm leading-8"><Content /></div>
+      <div class="mt-10 flex flex-col gap-4 min-[480px]:flex-row md:flex-col lg:flex-row">
+        <ButtonLink href="/offerte" data-enquiry>Offerte anfragen</ButtonLink>
+        <ButtonLink href="/offerte?mitglied=1" data-enquiry="mitglied" variant="outline">Mitglied werden</ButtonLink>
+      </div>
+    </div>
+    <div class="border-white/10 px-7 py-16 max-md:border-t-2 md:border-l-2 md:px-12 md:py-24 lg:px-14">
+      <h3 class="font-heading font-light mt-6 mb-8 text-2xl leading-8">Kontakt</h3>
+      <div class="flex flex-col gap-6">
+        <div class="grid gap-6 min-[480px]:grid-cols-2">
+          {
+            locations.map((location, i) => (
+              <div class:list={['border-l-2 pl-5', i % 2 ? 'border-blue' : 'border-red']}>
+                <h4 class={label}>{location.label}</h4>
+                <address class="text-sm leading-7 not-italic">
+                  {location.lines.map((line) => <span class="block">{line}</span>)}
+                </address>
+              </div>
+            ))
+          }
+        </div>
+        <div class="border-yellow border-l-2 pl-5">
+          <h4 class={label}>E-Mail</h4>
+          <a href={`mailto:${email}`} class="text-sm leading-5 underline-offset-4 hover:underline">{email}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

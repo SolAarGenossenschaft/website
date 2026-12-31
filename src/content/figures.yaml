@@ -1,0 +1,4 @@
+- { id: gegruendet, value: "2019", label: Gegründet, order: 1 }
+- { id: mitglieder, value: "215", label: Aktive Mitglieder, order: 2 } # PLATZHALTER: Zahl bestätigen
+- { id: anlagen, value: "344", label: PV-Anlagen realisiert, order: 3 } # PLATZHALTER: Zahl bestätigen
+- { id: leistung, value: 4.7 MWp, label: Installierte Leistung, order: 4 } # PLATZHALTER: Zahl bestätigen

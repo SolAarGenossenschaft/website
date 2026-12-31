@@ -1,0 +1,7 @@
+solaar:
+  email: kontakt@solaar.ch
+  locations:
+    - label: Standort Solothurn
+      lines: [SolAar Genossenschaft, Allmendstrasse 64, 4612 Wangen bei Olten]
+    - label: Standort Aargau
+      lines: [SolAar Genossenschaft, Bärenplatz 7, 5604 Hendschiken]

@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntry, render } from 'astro:content';
+import Eyebrow from '../Eyebrow.astro';
+
+const entry = (await getEntry('home', 'team'))!;
+const { Content: Intro } = await render(entry);
+const { eyebrow, title } = entry.data;
+const members = await Promise.all(
+  (await getCollection('team'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (member) => ({ ...member.data, Text: (await render(member)).Content })),
+);
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('');
+---
+
+<section id="team" class="bg-mist">
+  <div class="mx-auto max-w-7xl px-7 py-16 md:px-12 md:py-20 lg:px-14">
+    <Eyebrow class="text-blue">{eyebrow}</Eyebrow>
+    <h2 class="font-heading font-light text-navy mt-10 mb-4 text-4xl leading-[1.05] md:text-5xl md:leading-[1.05]">{title.join(' ')}</h2>
+    <div class="text-navy/80 max-w-2xl leading-8"><Intro /></div>
+    <div class="mt-12 grid gap-6 min-[600px]:grid-cols-2 lg:grid-cols-3">
+      {
+        members.map(({ name, role, photo, photoPosition, Text }) => (
+          <article class="border-2 border-white/40 bg-white">
+            {photo ? (
+              <Image
+                src={photo}
+                alt={name}
+                widths={[400, 800]}
+                sizes="(min-width: 1024px) 370px, (min-width: 600px) 50vw, 100vw"
+                class="h-56 w-full object-cover"
+                style={photoPosition ? { objectPosition: photoPosition } : undefined}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                class="font-heading font-light text-blue flex h-56 items-center justify-center bg-[#dde9f5] text-6xl"
+              >
+                {initials(name)}
+              </div>
+            )}
+            <div class="p-6">
+              <h3 class="font-heading font-light text-navy text-xl leading-[1.25]">{name}</h3>
+              <p class="text-blue mt-1 mb-3 text-xs leading-4 font-semibold tracking-[0.12em] uppercase">{role}</p>
+              <div class="text-navy/75 text-sm leading-6"><Text /></div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

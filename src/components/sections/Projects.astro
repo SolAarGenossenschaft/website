@@ -1,0 +1,26 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import ButtonLink from '../ButtonLink.astro';
+import Eyebrow from '../Eyebrow.astro';
+import ProjectCard from '../ProjectCard.astro';
+
+const { eyebrow, title } = (await getEntry('home', 'projekte'))!.data;
+const projects = (await getCollection('projects', ({ data }) => data.featured)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<section id="projekte" class="bg-mist pb-15">
+  <div class="mx-auto max-w-7xl">
+    <div class="flex flex-col items-start justify-between gap-5 px-7 py-12 md:flex-row md:items-end md:px-12">
+      <div>
+        <Eyebrow class="text-blue">{eyebrow}</Eyebrow>
+        <h2 class="font-heading font-light text-navy mt-3 text-4xl leading-[1.25] md:text-5xl md:leading-[1.25]">{title.join(' ')}</h2>
+      </div>
+      <ButtonLink href="/projekte" class="px-6! py-2.5!">Alle Projekte →</ButtonLink>
+    </div>
+    <div class="bg-blue-grey border-blue-grey grid gap-0.5 border-t-2 md:grid-cols-3">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </div>
+</section>

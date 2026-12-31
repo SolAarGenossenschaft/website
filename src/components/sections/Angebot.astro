@@ -1,0 +1,33 @@
+---
+import { getEntry, render } from 'astro:content';
+import ButtonLink from '../ButtonLink.astro';
+import Eyebrow from '../Eyebrow.astro';
+import IconTile from '../IconTile.astro';
+
+const entry = (await getEntry('home', 'angebot'))!;
+const { Content } = await render(entry);
+const { eyebrow, title, accent, items } = entry.data;
+const icons = ['panel', 'battery', 'charger', 'control'] as const;
+---
+
+<section id="angebot" class="bg-blue-grey-deep text-white">
+  <div class="mx-auto max-w-7xl px-7 py-16 md:px-12 md:py-20 lg:px-14">
+    <Eyebrow>{eyebrow}</Eyebrow>
+    <h2 class="font-heading font-light mt-10 mb-4 text-4xl leading-[1.05] md:text-5xl md:leading-[1.05]">
+      {title.join(' ')}{' '}<span class="text-yellow">{accent}</span>
+    </h2>
+    <div class="max-w-2xl leading-8"><Content /></div>
+    <div class="mt-10 grid gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+      {
+        items.map(({ title, text }, i) => (
+          <div class="border-2 border-white/20 bg-white/5 p-6">
+            <IconTile icon={icons[i % icons.length]} class="text-navy" />
+            <h3 class="mt-5 mb-2 text-sm leading-5 font-bold tracking-[0.08em] uppercase">{title}</h3>
+            <p class="text-xs leading-6">{text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <ButtonLink href="/offerte" data-enquiry class="mt-10">Offerte anfragen →</ButtonLink>
+  </div>
+</section>

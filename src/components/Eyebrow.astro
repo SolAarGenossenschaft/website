@@ -1,0 +1,7 @@
+---
+interface Props {
+  class?: string;
+}
+---
+
+<p class:list={['text-xs leading-4 font-semibold tracking-[0.24em] uppercase', Astro.props.class]}><slot /></p>

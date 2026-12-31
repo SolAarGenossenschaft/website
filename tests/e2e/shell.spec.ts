@@ -19,7 +19,7 @@ test('mobile menu', async ({ page }) => {
   await page.setViewportSize({ width: 479, height: 900 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Menü' }).click();
-  await page.getByRole('link', { name: 'Projekte' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Projekte' }).click();
   await expect(page).toHaveURL(/#projekte$/);
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('#projekte')).toBeInViewport();
