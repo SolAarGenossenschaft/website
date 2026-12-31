@@ -18,7 +18,8 @@ export default defineConfig({
     ? undefined
     : {
         command: 'node ./dist/server/entry.mjs',
-        env: { HOST: '127.0.0.1', PORT: String(port) },
+        // Port 1: these tests must never reach a real mail server on this machine.
+        env: { HOST: '127.0.0.1', PORT: String(port), SMTP_HOST: '127.0.0.1', SMTP_PORT: '1' },
         url: `http://127.0.0.1:${port}/`,
         ignoreHTTPSErrors: true,
       },

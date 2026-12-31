@@ -10,12 +10,14 @@ const runtime = { context: 'server', access: 'secret' };
 export default defineConfig({
   site: 'https://www.solaar.ch',
   output: 'server',
-  adapter: node({ mode: 'standalone', bodySizeLimit: 65536 }),
+  adapter: node({ mode: 'standalone', bodySizeLimit: 131072 }),
   integrations: [svelte(), sitemap()],
   security: {
     allowedDomains: [
       { hostname: 'www.solaar.ch', protocol: 'https' },
       { hostname: 'solaar-web.k8s.oetiker.dev', protocol: 'https' },
+      // The browser tests, on this machine and against the container.
+      { hostname: '127.0.0.1', protocol: 'http' },
     ],
   },
   env: {
