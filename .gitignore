@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.playwright-mcp/
+.superpowers/
+test-results/
+playwright-report/
+# internal planning documents, the repository is public
+docs/superpowers/
