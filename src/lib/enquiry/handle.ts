@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { buildMail, type Mail, type MailConfig } from './mail';
-import { parseEnquiry, type FieldErrors } from './schema';
-import { isSuspicious, type RateLimiter } from './spam';
+import { parseEnquiry, type Enquiry, type FieldErrors } from './schema';
+import { isSuspicious, type OnceOnly, type RateLimiter } from './spam';
 
 export type Result =
   | { status: 'sent' }
@@ -22,19 +23,30 @@ export const HTTP_STATUS: Record<Result['status'], number> = {
 export type Deps = {
   send(mail: Mail): Promise<void>;
   limiter: RateLimiter;
+  once: OnceOnly<Result>;
   now(): number;
   log(message: string): void;
   cfg: MailConfig;
 };
+
+/** The same form sent twice, for example by a double click, has the same key. */
+function keyOf(data: FormData): string {
+  const fields = [...data.entries()].filter(([name]) => name !== 'sentAt');
+  return createHash('sha256').update(JSON.stringify(fields)).digest('hex');
+}
 
 /** "sent" is only ever returned after the mail server has accepted the mail. */
 export async function handleEnquiry(data: FormData, client: string, deps: Deps): Promise<Result> {
   const parsed = parseEnquiry(data);
   if (!parsed.ok) return { status: 'invalid', errors: parsed.errors };
   if (isSuspicious(data, deps.now())) return { status: 'rejected' };
+  return deps.once.run(keyOf(data), deps.now(), () => sendEnquiry(parsed.enquiry, client, deps));
+}
+
+async function sendEnquiry(enquiry: Enquiry, client: string, deps: Deps): Promise<Result> {
   if (!deps.limiter.allow(client, deps.now())) return { status: 'limited' };
   try {
-    await deps.send(buildMail(parsed.enquiry, deps.cfg));
+    await deps.send(buildMail(enquiry, deps.cfg));
   } catch (error) {
     // The message of the error can contain the visitor's address: log the codes only.
     const { code, responseCode } = (error ?? {}) as { code?: unknown; responseCode?: unknown };

@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { documentCount, projects } from './content';
 
 const pages = ['/', '/offerte', '/projekte', '/dokumente', '/impressum', '/datenschutz', '/gibt-es-nicht'];
 
@@ -19,10 +20,13 @@ for (const [from, to] of moved) {
   });
 }
 
-test('ten projects', async ({ page }) => {
+test('all projects, each with photo and power', async ({ page }) => {
   await page.goto('/projekte');
-  await expect(page.locator('article')).toHaveCount(10);
-  await expect(page.locator('article', { hasText: 'Attiswil' })).toContainText('Bern');
+  await expect(page.locator('article h2')).toHaveText(projects().map(({ title }) => title!));
+  for (const card of await page.locator('article').all()) {
+    await expect(card.locator('img')).toHaveCount(1);
+    await expect(card).toContainText('kWp');
+  }
 });
 
 test('every document can be downloaded', async ({ page, request }) => {
@@ -30,7 +34,7 @@ test('every document can be downloaded', async ({ page, request }) => {
   const links = await page
     .locator('main a[download]')
     .evaluateAll((anchors) => anchors.map((a) => (a as HTMLAnchorElement).href));
-  expect(links).toHaveLength(3);
+  expect(links).toHaveLength(documentCount());
   for (const link of links) {
     const response = await request.get(link);
     expect(response.status()).toBe(200);

@@ -1,6 +1,5 @@
 ---
 # PLATZHALTER: Entwurf, von SolAar noch nicht freigegeben
-# PLATZHALTER: bestätigen, dass Oetiker+Partner AG Website und Ticketsystem in der Schweiz betreibt und Hoststar die E-Mails
 title: Datenschutz
 description: Welche Daten die Website der SolAar Genossenschaft verarbeitet und wozu.
 ---
@@ -17,7 +16,7 @@ Im Formular «Offerte anfragen» fragen wir nach deinem Namen, deiner Adresse, d
 
 Wir brauchen diese Angaben, um deine Anfrage zu beantworten, eine Offerte zu erstellen oder dich als Mitglied aufzunehmen. Die Website speichert sie nicht: Sie schickt sie als E-Mail an unser Ticketsystem, wo wir deine Anfrage bearbeiten. Wir bewahren sie so lange auf, wie wir sie dafür brauchen oder das Gesetz es verlangt.
 
-Zum Schutz vor Missbrauch merkt sich der Server für höchstens zehn Minuten, von welcher IP-Adresse eine Anfrage kam.
+Zum Schutz vor Missbrauch merkt sich der Server für etwa zehn Minuten, von welcher IP-Adresse eine Anfrage kam.
 
 ## Wenn du die Website besuchst
 

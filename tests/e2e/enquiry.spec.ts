@@ -147,6 +147,7 @@ const failures = {
   'mail server down': FAILED,
   rejected: { status: 400, json: { status: 'rejected' } },
   limited: { status: 429, json: { status: 'limited' } },
+  'an unknown answer': { status: 503, json: { message: 'no healthy upstream' } },
   'an answer that is not ours': { status: 200, body: '<html>Wartung</html>' },
 };
 for (const [name, answer] of Object.entries(failures)) {
@@ -188,6 +189,46 @@ test('a filled trap field never claims success', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('kontakt@solaar.ch');
   await expect(thanks(page)).toBeHidden();
   expect(await mails()).toHaveLength(0);
+});
+
+test('after the trap field was filled, trying again works', async ({ page }) => {
+  await open(page);
+  await fill(page);
+  await page.locator('input[name=website]').evaluate((input: HTMLInputElement) => { input.value = 'x'; });
+  await send(page).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await send(page).click();
+  await expect(thanks(page)).toBeVisible();
+});
+
+test('reading the Datenschutz page keeps the text', async ({ page, context }) => {
+  await open(page);
+  await page.getByLabel(/Nachricht/).fill('Mein Dach');
+  const opened = context.waitForEvent('page');
+  await dialog(page).getByRole('link', { name: /Datenschutz/ }).click();
+  await expect(await opened).toHaveURL(/\/datenschutz$/);
+  await expect(page.getByLabel(/Nachricht/)).toHaveValue('Mein Dach');
+});
+
+test('closed while sending: the thanks appear on reopening, once', async ({ page }) => {
+  let answer = () => {};
+  const wait = new Promise<void>((resolve) => { answer = resolve; });
+  await page.route('**/api/offerte', async (route) => { await wait; await route.continue(); });
+  await open(page);
+  await fill(page);
+  await send(page).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  const answered = page.waitForResponse('**/api/offerte');
+  answer();
+  await answered;
+  const link = page.locator('nav').getByRole('link', { name: 'Offerte anfragen' });
+  await link.click();
+  await expect(thanks(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await link.click();
+  await expect(page.getByLabel('Vorname')).toHaveValue('');
 });
 
 test('the page /offerte sends with JavaScript', async ({ page }) => {
@@ -235,6 +276,27 @@ test.describe('without JavaScript', () => {
     await expect(thanks(page)).toBeVisible();
     await expect(page).toHaveURL(/\/offerte\?gesendet=1$/);
     expect(await mails()).toHaveLength(1);
+  });
+
+  test('double click sends one mail', async ({ page }) => {
+    await page.goto('/offerte');
+    await fill(page);
+    await send(page).dblclick();
+    await expect(thanks(page)).toBeVisible();
+    expect(await mails()).toHaveLength(1);
+    await page.getByRole('link', { name: 'Weitere Anfrage' }).click();
+    await expect(page.getByLabel('Vorname')).toHaveValue('');
+  });
+
+  test('a quick correction is not taken for a robot', async ({ page }) => {
+    await page.goto('/offerte');
+    await fill(page);
+    await page.getByLabel('E-Mail-Adresse').fill('zoe@example');
+    await send(page).click();
+    await expect(page.getByLabel('E-Mail-Adresse')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('E-Mail-Adresse').fill(email);
+    await send(page).click();
+    await expect(thanks(page)).toBeVisible();
   });
 
   test('errors keep the input', async ({ page }) => {

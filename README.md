@@ -40,7 +40,12 @@ Kurz darauf ist die Änderung auf der Website.
    JPG im Querformat, etwa 1600 Pixel breit, Dateiname klein und ohne Umlaute
    und Leerzeichen, zum Beispiel `olten.jpg`. Fotos vom Handy enthalten oft den
    Standort: vorher entfernen.
-2. In `src/content/projects/` eine Datei `olten.md` anlegen, am einfachsten als
+   Beim Bestätigen «Create a new branch … and start a pull request» wählen, aber
+   noch nicht mergen.
+2. Auf der Seite des Repositorys oben links vom Zweig `main` auf den neuen Zweig
+   wechseln. So kommen Foto und Text zusammen in denselben Pull Request; ohne
+   das Foto wird die Prüfung des Textes rot.
+3. In `src/content/projects/` eine Datei `olten.md` anlegen, am einfachsten als
    Kopie einer bestehenden:
 
    ```markdown
@@ -58,6 +63,9 @@ Kurz darauf ist die Änderung auf der Website.
    Ein bis zwei Sätze zur Anlage.
    ```
 
+   Diesmal direkt in den neuen Zweig speichern («Commit directly to …»).
+4. Im Pull Request warten, bis `test` grün ist, dann mergen.
+
 - `canton` ist `Aargau`, `Bern` oder `Solothurn`.
 - `year` und `kwh` (Speicher) können fehlen.
 - `order` bestimmt die Reihenfolge, die kleinste Zahl steht zuerst.
@@ -69,19 +77,21 @@ Kurz darauf ist die Änderung auf der Website.
 Das Foto in `src/assets/team/` hochladen. Heisst es gleich wie das alte, ersetzt
 es dieses. Sonst in der Datei der Person unter `src/content/team/` die Zeile
 `photo: ../../assets/team/vorname-name.jpg` anpassen oder einfügen. Ohne diese
-Zeile zeigt die Website die Initialen.
+Zeile zeigt die Website die Initialen. Foto und Text gehören wie bei einem
+Projekt in denselben Zweig.
 
 ## Ein Dokument ersetzen
 
 Das neue PDF in `public/dokumente/` hochladen und in
-`src/content/documents.yaml` den Dateinamen hinter `file:` anpassen. Das alte
-PDF danach löschen.
+`src/content/documents.yaml` den Dateinamen hinter `file:` anpassen, beides im
+selben Zweig wie bei einem Projekt. Das alte PDF danach löschen.
 
 ## Die Prüfung ist rot
 
 Die Website bleibt unverändert, bis alles grün ist. Hinter dem roten Kreuz führt
 «Details» zur Meldung. Häufige Ursachen:
 
+- das Foto oder PDF fehlt im selben Zweig,
 - ein Dateiname stimmt nicht genau (Gross- und Kleinschreibung zählt),
 - ein Doppelpunkt im Titel ohne Anführungszeichen,
 - eine Zeile im oberen Block ist falsch eingerückt.

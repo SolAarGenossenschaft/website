@@ -33,6 +33,7 @@
   const uid = $props.id();
 
   let element = $state<HTMLFormElement>();
+  let trap = $state<HTMLInputElement>();
   let thanks = $state<HTMLElement>();
   // Our own German messages replace the browser's as soon as the script runs.
   let scripted = $state(false);
@@ -76,8 +77,11 @@
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const result = (await response.json()) as Result;
-      if (result.status === 'sent') return response.ok ? result : { status: 'failed' };
-      return result;
+      if (result.status === 'sent' && response.ok) return result;
+      if (result.status === 'invalid' && result.errors) return result;
+      if (['rejected', 'limited', 'oversized'].includes(result.status)) return result;
+      // Also for answers that are not from our endpoint.
+      return { status: 'failed' };
     } catch {
       return { status: 'failed' };
     }
@@ -96,6 +100,8 @@
       form.result = undefined;
       form.result = await post(data);
       form.sending = false;
+      // Whatever filled the trap field, the visitor cannot see it to empty it.
+      if (trap) trap.value = '';
     } else {
       form.result = { status: 'invalid', errors: parsed.errors };
     }
@@ -129,6 +135,9 @@
       Danke für deine Anfrage!
     </h2>
     <p class="mt-4 text-base leading-7">Sie ist bei uns angekommen. Wir melden uns bei dir.</p>
+    {#if !props.form}
+      <p class="mt-6"><a href="/offerte" class="font-semibold underline">Weitere Anfrage senden</a></p>
+    {/if}
   </div>
 {:else}
   <form
@@ -231,7 +240,7 @@
 
     <!-- Trap for robots: people do not see this field, and whoever fills it is told that nothing was sent. -->
     <div hidden>
-      <label>Bitte leer lassen <input name="website" autocomplete="off" tabindex="-1" /></label>
+      <label>Bitte leer lassen <input bind:this={trap} name="website" autocomplete="off" tabindex="-1" /></label>
     </div>
     <input type="hidden" name="startedAt" value={form.startedAt} />
 
@@ -249,7 +258,8 @@
       {form.sending ? 'Wird gesendet …' : 'Absenden'}
     </button>
     <p class="text-sm">
-      Wie wir mit deinen Angaben umgehen, steht im <a href="/datenschutz" class="underline">Datenschutz</a>.
+      Wie wir mit deinen Angaben umgehen, steht im
+      <a href="/datenschutz" target="_blank" class="underline">Datenschutz (neues Fenster)</a>.
     </p>
   </form>
 {/if}

@@ -5,6 +5,11 @@
 
   let open = $state(false);
   let form = $state.raw(new FormState());
+  /** The visitor has seen the confirmation: the next enquiry starts empty. */
+  let confirmed = false;
+  $effect(() => {
+    if (open && form.result?.status === 'sent') confirmed = true;
+  });
   let content = $state<HTMLElement | null>(null);
   let link: HTMLAnchorElement | null = null;
 
@@ -16,7 +21,10 @@
     if (!target) return;
     event.preventDefault();
     link = target;
-    if (form.result?.status === 'sent') form = new FormState();
+    if (confirmed) {
+      form = new FormState();
+      confirmed = false;
+    }
     form.startedAt ||= Date.now();
     if (target.dataset.enquiry === 'mitglied') form.membership = true;
     open = true;

@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { figureCount, projects, team } from './content';
 
 const anchors = ['was-wir-tun', 'projekte', 'angebot', 'team', 'mitglied', 'kontakt'];
 
@@ -8,14 +9,9 @@ test('all sections in order', async ({ page }) => {
   expect(await page.locator('section[id]').evaluateAll((s) => s.map((e) => e.id))).toEqual(anchors);
 });
 
-test('key figures in the order of the design', async ({ page }) => {
+test('all key figures', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('main dl').first().locator('dt')).toHaveText([
-    'Gegründet',
-    'Aktive Mitglieder',
-    'PV-Anlagen realisiert',
-    'Installierte Leistung',
-  ]);
+  await expect(page.locator('main dl').first().locator('dt')).toHaveCount(figureCount());
 });
 
 test('accessible', async ({ page }) => {
@@ -25,12 +21,10 @@ test('accessible', async ({ page }) => {
 
 test('featured projects and team', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#projekte article h3')).toHaveText([
-    'Flachdach in Birr',
-    'Bauernhof in Oberhof',
-    'Balkonkraftwerk in Entfelden',
-  ]);
-  await expect(page.locator('#team article')).toHaveCount(8);
+  await expect(page.locator('#projekte article h3')).toHaveText(
+    projects().filter(({ featured }) => featured === 'true').map(({ title }) => title!),
+  );
+  await expect(page.locator('#team article')).toHaveCount(team().length);
   await expect(page.getByRole('link', { name: /Alle Projekte/ })).toHaveAttribute('href', '/projekte');
 });
 
@@ -38,9 +32,11 @@ test('no phone number, initials where a photo is missing', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('123 45 67');
-  const card = page.locator('#team article', { hasText: 'Vitalii Bogatiuk' });
-  await expect(card.locator('img')).toHaveCount(0);
-  await expect(card).toContainText('VB');
+  for (const { name, photo } of team()) {
+    const card = page.locator('#team article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await expect(card.locator('img'), name).toHaveCount(photo ? 1 : 0);
+    if (!photo) await expect(card).toContainText(name!.split(' ').map((part) => part[0]).join(''));
+  }
 });
 
 test.describe('slider', () => {

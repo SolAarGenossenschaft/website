@@ -29,15 +29,58 @@ export class RateLimiter {
     return this.#times.size;
   }
 
-  allow(key: string, now: number): boolean {
+  /** Forgets everything older than the window. */
+  prune(now: number): void {
     for (const [other, times] of this.#times) {
       const recent = times.filter((time) => now - time < this.windowMs);
       if (recent.length > 0) this.#times.set(other, recent);
       else this.#times.delete(other);
     }
+  }
+
+  allow(key: string, now: number): boolean {
+    this.prune(now);
     const times = this.#times.get(key) ?? [];
     if (times.length >= this.max) return false;
     this.#times.set(key, [...times, now]);
     return true;
+  }
+}
+
+/**
+ * Runs a task once per key within `windowMs`. A second call gets the result of
+ * the first, also while that is still running. Results that `keep` turns down
+ * are forgotten at once, so that trying again works.
+ */
+export class OnceOnly<T> {
+  #runs = new Map<string, { since: number; result: Promise<T> }>();
+
+  constructor(
+    private readonly windowMs: number,
+    private readonly keep: (result: T) => boolean,
+  ) {}
+
+  get size(): number {
+    return this.#runs.size;
+  }
+
+  prune(now: number): void {
+    for (const [key, { since }] of this.#runs) if (now - since >= this.windowMs) this.#runs.delete(key);
+  }
+
+  async run(key: string, now: number, task: () => Promise<T>): Promise<T> {
+    this.prune(now);
+    const earlier = this.#runs.get(key);
+    if (earlier) return earlier.result;
+    const run = { since: now, result: task() };
+    this.#runs.set(key, run);
+    let kept = false;
+    try {
+      const result = await run.result;
+      kept = this.keep(result);
+      return result;
+    } finally {
+      if (!kept && this.#runs.get(key) === run) this.#runs.delete(key);
+    }
   }
 }

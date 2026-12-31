@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSuspicious, RateLimiter } from '../../src/lib/enquiry/spam';
+import { isSuspicious, OnceOnly, RateLimiter } from '../../src/lib/enquiry/spam';
 import { form, NOW } from './enquiry-form';
 
 describe('isSuspicious', () => {
@@ -41,5 +41,24 @@ describe('RateLimiter', () => {
     for (let i = 0; i < 100; i++) limiter.allow(`visitor ${i}`, 0);
     limiter.allow('later', 1000);
     expect(limiter.size).toBe(1);
+  });
+  it('forgets them without a further visitor too', () => {
+    const limiter = new RateLimiter(1, 1000);
+    limiter.allow('a', 0);
+    limiter.prune(999);
+    expect(limiter.size).toBe(1);
+    limiter.prune(1000);
+    expect(limiter.size).toBe(0);
+  });
+});
+
+describe('OnceOnly', () => {
+  it('forgets after the window', async () => {
+    const once = new OnceOnly<string>(1000, () => true);
+    expect(await once.run('a', 0, async () => 'first')).toBe('first');
+    expect(await once.run('a', 999, async () => 'second')).toBe('first');
+    once.prune(1000);
+    expect(once.size).toBe(0);
+    expect(await once.run('a', 1000, async () => 'third')).toBe('third');
   });
 });

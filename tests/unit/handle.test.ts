@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleEnquiry, readForm } from '../../src/lib/enquiry/handle';
+import { handleEnquiry, readForm, type Result } from '../../src/lib/enquiry/handle';
 import type { Mail } from '../../src/lib/enquiry/mail';
-import { RateLimiter } from '../../src/lib/enquiry/spam';
+import { OnceOnly, RateLimiter } from '../../src/lib/enquiry/spam';
 import { form, NOW } from './enquiry-form';
 
 const newDeps = () => ({
   send: vi.fn<(mail: Mail) => Promise<void>>(async () => {}),
   log: vi.fn<(message: string) => void>(),
   limiter: new RateLimiter(5, 600_000),
+  once: new OnceOnly<Result>(600_000, (result) => result.status === 'sent'),
   now: () => NOW,
   cfg: { from: 'website@solaar.ch', to: 'kontakt@solaar.ch' },
 });
@@ -30,6 +31,22 @@ describe('handleEnquiry', () => {
     accept();
     expect(await result).toEqual({ status: 'sent' });
   });
+  it('sends the same form only once, also while the first is still being sent', async () => {
+    let accept = () => {};
+    deps.send.mockReturnValue(new Promise((resolve) => { accept = resolve; }));
+    const both = [handleEnquiry(form({ sentAt: String(NOW) }), 'a', deps), handleEnquiry(form({ sentAt: String(NOW + 5) }), 'a', deps)];
+    accept();
+    expect(await Promise.all(both)).toEqual([{ status: 'sent' }, { status: 'sent' }]);
+    expect(await handleEnquiry(form(), 'a', deps)).toEqual({ status: 'sent' });
+    expect(deps.send).toHaveBeenCalledTimes(1);
+  });
+  it('sends a changed form, and the same form again after a failure', async () => {
+    deps.send.mockRejectedValueOnce(new Error('down'));
+    expect(await handleEnquiry(form(), 'a', deps)).toEqual({ status: 'failed' });
+    expect(await handleEnquiry(form(), 'a', deps)).toEqual({ status: 'sent' });
+    expect(await handleEnquiry(form({ message: 'Nachtrag' }), 'a', deps)).toEqual({ status: 'sent' });
+    expect(deps.send).toHaveBeenCalledTimes(3);
+  });
   it('trap field never claims success', async () => {
     expect(await handleEnquiry(form({ website: 'x' }), 'a', deps)).toEqual({ status: 'rejected' });
     expect(deps.send).not.toHaveBeenCalled();
@@ -50,9 +67,9 @@ describe('handleEnquiry', () => {
   });
   it('limits per visitor; invalid input does not count', async () => {
     for (let i = 0; i < 9; i++) await handleEnquiry(form({ email: '' }), 'a', deps);
-    for (let i = 0; i < 5; i++) expect((await handleEnquiry(form(), 'a', deps)).status).toBe('sent');
-    expect((await handleEnquiry(form(), 'a', deps)).status).toBe('limited');
-    expect((await handleEnquiry(form(), 'b', deps)).status).toBe('sent');
+    for (let i = 0; i < 5; i++) expect((await handleEnquiry(form({ message: `${i}` }), 'a', deps)).status).toBe('sent');
+    expect((await handleEnquiry(form({ message: 'x' }), 'a', deps)).status).toBe('limited');
+    expect((await handleEnquiry(form({ message: 'x' }), 'b', deps)).status).toBe('sent');
   });
 });
 

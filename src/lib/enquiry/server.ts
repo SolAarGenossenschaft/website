@@ -10,10 +10,12 @@ import {
 } from 'astro:env/server';
 import { handleEnquiry, readForm, type Deps, type Result } from './handle';
 import { createSender } from './send';
-import { RateLimiter } from './spam';
+import { OnceOnly, RateLimiter } from './spam';
 
 // Below the adapter's own limit in astro.config.mjs, which ends in a 500.
 export const MAX_BODY_BYTES = 65_536;
+
+const WINDOW_MS = 10 * 60_000;
 
 const deps: Deps = {
   send: createSender({
@@ -22,11 +24,19 @@ const deps: Deps = {
     requireTLS: SMTP_REQUIRE_TLS,
     auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASSWORD ?? '' } : undefined,
   }),
-  limiter: new RateLimiter(5, 10 * 60_000),
+  limiter: new RateLimiter(5, WINDOW_MS),
+  once: new OnceOnly<Result>(WINDOW_MS, (result) => result.status === 'sent'),
   now: Date.now,
   log: console.error,
   cfg: { from: MAIL_FROM, to: MAIL_TO },
 };
+
+// The privacy page says that visitors' addresses are forgotten after about ten
+// minutes, so this must not wait for the next enquiry.
+setInterval(() => {
+  deps.limiter.prune(Date.now());
+  deps.once.prune(Date.now());
+}, 60_000).unref();
 
 /** The visitor's address: the gateway sets this header itself, X-Forwarded-For can be faked. */
 const clientOf = (request: Request, clientAddress: string) =>

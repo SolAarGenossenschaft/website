@@ -7,6 +7,7 @@ import { MAX_BODY_BYTES, processForm } from '$lib/enquiry/server';
 // The form as a normal page: for links in emails and for visitors without JavaScript.
 let result: Result | undefined;
 let values: Record<string, string | string[]> = {};
+let startedAt = Date.now();
 
 if (Astro.request.method === 'POST') {
   const data = await readForm(Astro.request, MAX_BODY_BYTES);
@@ -17,6 +18,9 @@ if (Astro.request.method === 'POST') {
       const strings = data.getAll(name).filter((value) => typeof value === 'string');
       values[name] = name === 'interests' ? strings : (strings[0] ?? '');
     }
+    // Correcting a mistake may take less time than filling in the form.
+    const earlier = Number(values.startedAt);
+    if (earlier > 0 && earlier < startedAt) startedAt = earlier;
   } else {
     result = data;
   }
@@ -40,7 +44,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
         client:load
         values={values}
         result={result}
-        startedAt={Date.now()}
+        startedAt={startedAt}
         membership={Astro.url.searchParams.has('mitglied')}
       />
     </div>
