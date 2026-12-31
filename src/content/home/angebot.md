@@ -8,7 +8,7 @@ items:
   - title: Batteriespeicher
     text: Dimensionierung und Installation von Heimspeichern für Unabhängigkeit vom Netz – auch notstromfähig.
   - title: E-Auto-Ladestationen
-    text: Installation von Ladestationen — smart vernetzt mit eurer Solaranlage für kostengünstiges Laden mit Sonnenstrom.
+    text: Installation von Ladestationen — smart vernetzt mit deiner Solaranlage für kostengünstiges Laden mit Sonnenstrom.
   - title: Energiemanagement
     text: Intelligente Steuerung und Überwachung — für optimalen Eigenverbrauch und maximale Kosteneinsparung.
 ---

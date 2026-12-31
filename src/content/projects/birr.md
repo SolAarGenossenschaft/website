@@ -10,4 +10,4 @@ featured: true
 order: 1
 ---
 
-Flachdach Ost-West mit AIKO Hochleistungsmodulen und europäischem Wechselrichter und Batterie von Fronius.
+Flachdach Ost-West mit AIKO-Hochleistungsmodulen und europäischem Wechselrichter und Batterie von Fronius.
