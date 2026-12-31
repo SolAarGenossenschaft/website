@@ -29,8 +29,9 @@ WORKDIR /app
 COPY --from=builder /build/package.json ./
 COPY --from=builder /build/node_modules ./node_modules
 COPY --from=builder /build/dist ./dist
+COPY server ./server
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
 EXPOSE 8080
 USER 65532
 # The image's entrypoint is node.
-CMD ["dist/server/entry.mjs"]
+CMD ["server/start.mjs"]

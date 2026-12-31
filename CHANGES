@@ -19,3 +19,7 @@
  - Die Adressen der alten Website führen auf die passende neue Seite, zum
    Beispiel /referenzen und /galerie auf /projekte oder /mitglied-werden auf
    das Formular. Die Bildergalerie gibt es nicht mehr.
+
+ - Beim Aktualisieren oder Neustarten beendet sich die Website nach etwa 5
+   Sekunden selbst, statt jedes Mal nach 30 Sekunden abgebrochen zu werden.
+   Eine Anfrage, die gerade gesendet wird, geht dabei noch hinaus.
