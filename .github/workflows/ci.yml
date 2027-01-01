@@ -14,11 +14,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # After a merge: a pull request that was up to date has built and tested exactly
-  # this content (the same git tree). Then its image is published as it is, and
-  # "test" is skipped. Finding none is fine: everything is built and tested here.
+  # Finds out what can be skipped. When this job fails, nothing is skipped.
+  #
+  # docs: only documentation changed. It is not part of the image, so there is
+  # nothing to test and nothing to publish. A skipped "test" counts as passed.
+  #
+  # run: after a merge, the run of the pull request that has built and tested
+  # exactly this content (the same git tree), if it was up to date. Its image is
+  # published as it is, and "test" is skipped.
   reuse:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 2
@@ -26,9 +30,25 @@ jobs:
       actions: read
       contents: read
     outputs:
+      docs: ${{ steps.changes.outputs.docs }}
       run: ${{ steps.find.outputs.run }}
     steps:
+      - id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        # Only files at the top: those under src/content are pages. The list ends
+        # at 300 files, then it may be incomplete.
+        run: |
+          docs=$(gh api "repos/$REPO/compare/$BASE...$HEAD" --jq '
+            [.files[] | .filename, (.previous_filename // empty)]
+            | length > 0 and length < 300 and all(test("^([^/]+\\.md|CHANGES)$"))')
+          echo "only documentation: $docs"
+          echo "docs=$docs" >> "$GITHUB_OUTPUT"
       - id: find
+        if: github.event_name == 'push' && steps.changes.outputs.docs != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -45,7 +65,7 @@ jobs:
 
   test:
     needs: reuse
-    if: ${{ !cancelled() && !needs.reuse.outputs.run }}
+    if: ${{ !cancelled() && needs.reuse.outputs.docs != 'true' && !needs.reuse.outputs.run }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
