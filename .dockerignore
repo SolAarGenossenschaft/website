@@ -1,10 +1,4 @@
 *
-!astro.config.mjs
-!components.json
 !package.json
-!pnpm-lock.yaml
-!svelte.config.js
-!tsconfig.json
-!public
+!dist
 !server
-!src

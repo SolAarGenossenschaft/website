@@ -1,14 +1,20 @@
 #!/bin/sh
 # Test stack for the browser tests: the website's container and Mailpit, a mail
 # server that delivers nothing and shows what it received.
-#   scripts/e2e-stack.sh up     build the image and start both
+#   scripts/e2e-stack.sh up     build the website and its image, start both
 #   scripts/e2e-stack.sh down   stop and remove both
+#   scripts/e2e-stack.sh pull   only fetch the images that "up" needs
 # With IMAGE=<name> set, "up" uses that image instead of building one.
 set -eu
 cd "$(dirname "$0")/.."
 
 pod=solaar-e2e
 mailpit=docker.io/axllent/mailpit:v1.35.1
+
+pull() {
+  podman pull --quiet "$(sed -n 's/^FROM //p' Dockerfile)"
+  podman pull --quiet "$mailpit"
+}
 
 down() {
   podman pod rm --force --ignore --time 2 "$pod" >/dev/null
@@ -17,6 +23,7 @@ down() {
 up() {
   if [ -z "${IMAGE:-}" ]; then
     IMAGE=localhost/solaar-web:e2e
+    pnpm build
     podman build --tag "$IMAGE" .
   fi
   down
@@ -45,6 +52,6 @@ up() {
 }
 
 case "${1:-}" in
-  up | down) "$1" ;;
-  *) echo "usage: $0 up|down" >&2; exit 2 ;;
+  up | down | pull) "$1" ;;
+  *) echo "usage: $0 up|down|pull" >&2; exit 2 ;;
 esac
