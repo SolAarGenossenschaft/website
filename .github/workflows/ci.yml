@@ -116,6 +116,7 @@ jobs:
           echo 'FROM localhost/solaar-web:e2e' |
             podman build --pull=never --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag localhost/solaar-web:release -
           podman inspect --format '{{.Created}}' localhost/solaar-web:e2e localhost/solaar-web:release
+          podman save --format oci-archive --output release.tar localhost/solaar-web:release
       - name: Push the image to Harbor
         env:
           TARGET: harbor.oetiker.ch/solaar/website
@@ -124,4 +125,6 @@ jobs:
         run: |
           podman login --username "$HARBOR_USERNAME" --password-stdin "${TARGET%%/*}" <<<"$HARBOR_PASSWORD"
           # The cluster picks up tags of the form edge-<commit> by itself.
-          podman push localhost/solaar-web:release "$TARGET:edge-${GITHUB_SHA::7}"
+          # Not "podman push": it uploads all layers again, six at a time, and the
+          # proxy in front of Harbor answers 403. This one skips what is there.
+          skopeo copy oci-archive:release.tar "docker://$TARGET:edge-${GITHUB_SHA::7}"
