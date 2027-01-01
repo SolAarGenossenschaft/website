@@ -23,3 +23,7 @@
  - Beim Aktualisieren oder Neustarten beendet sich die Website nach etwa 5
    Sekunden selbst, statt jedes Mal nach 30 Sekunden abgebrochen zu werden.
    Eine Anfrage, die gerade gesendet wird, geht dabei noch hinaus.
+
+ - Werden mehrere Änderungen kurz nacheinander übernommen, zeigt die Website
+   am Ende immer die neueste. Bisher konnte danach wieder ein älterer Stand
+   erscheinen.
