@@ -14,7 +14,38 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # After a merge: a pull request that was up to date has built and tested exactly
+  # this content (the same git tree). Then its image is published as it is, and
+  # "test" is skipped. Finding none is fine: everything is built and tested here.
+  reuse:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 2
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        # Only from branches of this repository: a fork could upload anything
+        # under this name.
+        run: |
+          tree=$(gh api "repos/$REPO/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          run=$(gh api "repos/$REPO/actions/artifacts?name=image-$tree" --jq '
+            [.artifacts[] | select(.expired | not)
+              | select(.workflow_run.head_repository_id == .workflow_run.repository_id)
+              | .workflow_run.id][0] // empty')
+          echo "tree $tree, tested in run: ${run:-none}"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: reuse
+    if: ${{ !cancelled() && !needs.reuse.outputs.run }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,27 +77,45 @@ jobs:
             test-results
           if-no-files-found: ignore
           retention-days: 7
-      # The job "publish" pushes exactly the image that was tested here.
+      # The job "publish" pushes exactly the image that was tested here, for a pull
+      # request after the merge. Nothing may be uploaded before all tests passed.
       - name: Save the image
-        if: github.event_name == 'push'
-        run: podman save --format oci-archive --output image.tar localhost/solaar-web:e2e
+        id: save
+        run: |
+          podman save --format oci-archive --output image.tar localhost/solaar-web:e2e
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push'
         with:
-          name: image
+          name: image-${{ steps.save.outputs.tree }}
           path: image.tar
           if-no-files-found: error
-          retention-days: 1
+          compression-level: 0
+          retention-days: 7
 
   publish:
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [reuse, test]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && (needs.test.result == 'success' || needs.reuse.outputs.run) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: image
+          pattern: image-*
+          merge-multiple: true
+          run-id: ${{ needs.reuse.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      # The cluster takes the image with the newest build date. One from a pull
+      # request can be older than what is running, and would never go live.
+      - name: Date the image as of now
+        run: |
+          podman load --input image.tar
+          echo 'FROM localhost/solaar-web:e2e' |
+            podman build --pull=never --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag localhost/solaar-web:release -
+          podman inspect --format '{{.Created}}' localhost/solaar-web:e2e localhost/solaar-web:release
       - name: Push the image to Harbor
         env:
           TARGET: harbor.oetiker.ch/solaar/website
@@ -75,4 +124,4 @@ jobs:
         run: |
           podman login --username "$HARBOR_USERNAME" --password-stdin "${TARGET%%/*}" <<<"$HARBOR_PASSWORD"
           # The cluster picks up tags of the form edge-<commit> by itself.
-          skopeo copy oci-archive:image.tar "docker://$TARGET:edge-${GITHUB_SHA::7}"
+          podman push localhost/solaar-web:release "$TARGET:edge-${GITHUB_SHA::7}"
