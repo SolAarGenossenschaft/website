@@ -32,7 +32,7 @@ Doppelpunkt, gehört er in Anführungszeichen: `title: "Neu: Speicher"`.
    pull request» wählen und bestätigen.
 4. Warten, bis die Prüfung `test` grün ist, dann «Merge pull request».
 
-Etwa 7 Minuten später ist die Änderung auf der Website.
+Nach etwa 3 bis 5 Minuten ist die Änderung auf der Website.
 
 ## Ein Projekt hinzufügen
 
@@ -100,13 +100,6 @@ Die Website bleibt unverändert, bis alles grün ist. Hinter dem roten Kreuz fü
 
 Den gemergten Pull Request öffnen (unter «Pull requests», «Closed»), unten auf
 «Revert» klicken und den neuen Pull Request mergen.
-
-## PLATZHALTER
-
-Was noch niemand bestätigt hat, ist in den Dateien unter `src/content/` mit
-`PLATZHALTER` markiert. Ist die Angabe bestätigt, wird die Markierung entfernt.
-`pnpm check:launch` listet alle Stellen auf und schlägt fehl, solange es welche
-gibt.
 
 ## Für Entwickler
 
