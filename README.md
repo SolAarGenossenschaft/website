@@ -32,7 +32,7 @@ Doppelpunkt, gehört er in Anführungszeichen: `title: "Neu: Speicher"`.
    pull request» wählen und bestätigen.
 4. Warten, bis die Prüfung `test` grün ist, dann «Merge pull request».
 
-Nach etwa 3 bis 5 Minuten ist die Änderung auf der Website.
+Nach etwa 1 bis 2 Minuten ist die Änderung auf der Website.
 
 ## Ein Projekt hinzufügen
 
