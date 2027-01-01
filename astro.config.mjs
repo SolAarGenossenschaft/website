@@ -70,6 +70,9 @@ export default defineConfig({
     },
   ],
   vite: {
+    // Everything the server needs goes into dist, so that the container needs no
+    // node_modules: they are 228 MB, nearly all of it for building.
+    ssr: { noExternal: true },
     plugins: [tailwindcss()],
     resolve: { noExternal: ['@lucide/svelte', 'bits-ui', 'runed', 'svelte-toolbelt'] },
   },

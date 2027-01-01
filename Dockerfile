@@ -21,13 +21,12 @@ USER node
 COPY --chown=node:node package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY --chown=node:node . ./
-RUN pnpm build && pnpm prune --prod --ignore-scripts
+RUN pnpm build
 
 # cgr.dev/chainguard/node:latest, 2026-12-31, node 26.15.1
 FROM cgr.dev/chainguard/node:latest@sha256:4eef2a4d269ab7542d602502fc2ddbbf654f0a4420ece4f09795378bd83ef76f
 WORKDIR /app
 COPY --from=builder /build/package.json ./
-COPY --from=builder /build/node_modules ./node_modules
 COPY --from=builder /build/dist ./dist
 COPY server ./server
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
