@@ -54,13 +54,40 @@ jobs:
           persist-credentials: false
       # Node and pnpm in the versions of mise.toml
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm test
-      - run: pnpm exec playwright install --with-deps chromium
-      - name: Build the image and start it with a dummy mail server
-        run: scripts/e2e-stack.sh up
-      - run: pnpm test:e2e
+      # All at the same time; the image takes longest and starts first. The output
+      # follows when all have ended.
+      - name: Build and start the image, check the types, unit tests, install the browser
+        env:
+          # Do not store the steps of the image build: nothing uses them again here.
+          BUILDAH_LAYERS: "false"
+        run: |
+          start() {
+            name=$1; shift
+            "$@" >"$RUNNER_TEMP/$name.log" 2>&1 &
+            pids[$name]=$!
+          }
+          declare -A pids
+          # The website and a dummy mail server
+          start image scripts/e2e-stack.sh up
+          pnpm install --frozen-lockfile
+          start types pnpm check
+          start unit pnpm test
+          # Only the browser without a window; the tests use no other.
+          start browser pnpm exec playwright install --with-deps --only-shell chromium
+          failed=
+          for name in types unit browser image; do
+            wait "${pids[$name]}" || failed="$failed $name"
+            echo "::group::$name"
+            cat "$RUNNER_TEMP/$name.log"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::failed:$failed"
+            exit 1
+          fi
+      # More workers than cores: many tests only wait, for example until the form
+      # is no longer taken for one that a robot sent.
+      - run: pnpm test:e2e --workers=6
       - name: The website stops by itself when told to
         run: |
           podman stop --time 25 solaar-e2e-web
