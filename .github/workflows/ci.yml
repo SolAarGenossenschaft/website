@@ -148,6 +148,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: read
+      contents: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -156,12 +157,18 @@ jobs:
           run-id: ${{ needs.reuse.outputs.run || github.run_id }}
           github-token: ${{ github.token }}
       # The cluster takes the image with the newest build date. One from a pull
-      # request can be older than what is running, and would never go live.
-      - name: Date the image as of now
+      # request can be older than what is running, and would never go live. So it
+      # gets the date of the merge. Not the current time: of two merges shortly
+      # after each other, the older one can finish last and would win.
+      - name: Date the image as of the merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          merged=$(gh api "repos/$REPO/commits/$GITHUB_SHA" --jq '.commit.committer.date | fromdate')
           podman load --input image.tar
           echo 'FROM localhost/solaar-web:e2e' |
-            podman build --pull=never --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag localhost/solaar-web:release -
+            podman build --pull=never --timestamp "$merged" --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag localhost/solaar-web:release -
           podman inspect --format '{{.Created}}' localhost/solaar-web:e2e localhost/solaar-web:release
           podman save --format oci-archive --output release.tar localhost/solaar-web:release
       - name: Push the image to Harbor
