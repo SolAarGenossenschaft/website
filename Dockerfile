@@ -7,7 +7,7 @@
 #   podman image inspect --format '{{.Digest}}' cgr.dev/chainguard/node:latest-dev
 
 # cgr.dev/chainguard/node:latest-dev, 2026-12-31, node 26.15.1
-FROM cgr.dev/chainguard/node:latest-dev@sha256:f8dbf15b171ea2c0f61644c96c88495a2156d8a99f3934c6e74354ede6822733 AS builder
+FROM cgr.dev/chainguard/node:latest-dev@sha256:255182a84ef9436c5083228a99df458d1bebe2c3985c00300cc74eddbedd74e9 AS builder
 WORKDIR /build
 # corepack replaces /usr/bin/pnpm, which needs root. The build itself does not.
 ENV COREPACK_HOME=/opt/corepack ASTRO_TELEMETRY_DISABLED=1
@@ -24,7 +24,7 @@ COPY --chown=node:node . ./
 RUN pnpm build
 
 # cgr.dev/chainguard/node:latest, 2026-12-31, node 26.15.1
-FROM cgr.dev/chainguard/node:latest@sha256:4eef2a4d269ab7542d602502fc2ddbbf654f0a4420ece4f09795378bd83ef76f
+FROM cgr.dev/chainguard/node:latest@sha256:b3e762686e816478cc19f169a1dbe37af93d06a3665ae4605ba2530d6bad01f3
 WORKDIR /app
 COPY --from=builder /build/package.json ./
 COPY --from=builder /build/dist ./dist
