@@ -6,4 +6,5 @@
 !svelte.config.js
 !tsconfig.json
 !public
+!server
 !src

@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "node ./dist/server/entry.mjs",
+    "start": "node ./server/start.mjs",
     "check": "astro check && svelte-check --fail-on-warnings",
     "test": "vitest run --maxWorkers=4",
     "test:e2e": "playwright test --workers=4",

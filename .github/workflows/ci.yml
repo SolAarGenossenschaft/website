@@ -30,6 +30,10 @@ jobs:
       - name: Build the image and start it with a dummy mail server
         run: scripts/e2e-stack.sh up
       - run: pnpm test:e2e
+      - name: The website stops by itself when told to
+        run: |
+          podman stop --time 25 solaar-e2e-web
+          test "$(podman inspect --format '{{.State.ExitCode}}' solaar-e2e-web)" = 0
       - name: Log of the website
         if: failure()
         run: podman logs solaar-e2e-web
