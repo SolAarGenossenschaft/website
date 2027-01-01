@@ -13,8 +13,7 @@
     "start": "node ./server/start.mjs",
     "check": "astro check && svelte-check --fail-on-warnings",
     "test": "vitest run --maxWorkers=4",
-    "test:e2e": "playwright test --workers=4",
-    "check:launch": "node scripts/check-launch.mjs"
+    "test:e2e": "playwright test --workers=4"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.3",
