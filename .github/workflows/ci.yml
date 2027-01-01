@@ -74,37 +74,54 @@ jobs:
           persist-credentials: false
       # Node and pnpm in the versions of mise.toml
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
-      # All at the same time; the image takes longest and starts first. The output
+      # What can run at the same time does. The type check and the build of the
+      # website write the same files, so the build waits for it. The output of each
       # follows when all have ended.
-      - name: Build and start the image, check the types, unit tests, install the browser
+      - name: Check the types, unit tests, install the browser, build and start the website
         env:
           # Do not store the steps of the image build: nothing uses them again here.
           BUILDAH_LAYERS: "false"
         run: |
+          declare -A pids
+          names=()
           start() {
             name=$1; shift
             "$@" >"$RUNNER_TEMP/$name.log" 2>&1 &
             pids[$name]=$!
+            names+=("$name")
           }
-          declare -A pids
-          # The website and a dummy mail server
-          start image scripts/e2e-stack.sh up
+          finish() {
+            failed=
+            for name in "${names[@]}"; do
+              wait "${pids[$name]}" || failed="$failed $name"
+              echo "::group::$name"
+              cat "$RUNNER_TEMP/$name.log"
+              echo "::endgroup::"
+            done
+            names=()
+            if [ -n "$failed" ]; then
+              echo "::error::failed:$failed"
+              exit 1
+            fi
+          }
+          start pull scripts/e2e-stack.sh pull
           pnpm install --frozen-lockfile
-          start types pnpm check
-          start unit pnpm test
           # Only the browser without a window; the tests use no other. Without
           # --with-deps: the runner has all libraries it needs, and the fonts that
           # option adds took up to five minutes to download.
           start browser pnpm exec playwright install --only-shell chromium
-          failed=
-          for name in types unit browser image; do
-            wait "${pids[$name]}" || failed="$failed $name"
-            echo "::group::$name"
-            cat "$RUNNER_TEMP/$name.log"
-            echo "::endgroup::"
-          done
-          if [ -n "$failed" ]; then
-            echo "::error::failed:$failed"
+          start unit pnpm test
+          start types pnpm check
+          finish
+          # The website and a dummy mail server
+          scripts/e2e-stack.sh up
+      # Dependabot renews the one in the Dockerfile, but not the one in mise.toml.
+      - name: The same major version of Node builds and runs the website
+        run: |
+          builds=$(node --version) runs=$(podman exec solaar-e2e-web node --version)
+          echo "mise.toml: $builds, Dockerfile: $runs"
+          if [ "${builds%%.*}" != "${runs%%.*}" ]; then
+            echo "::error::set node in mise.toml to ${runs#v}"
             exit 1
           fi
       # More workers than cores: many tests only wait, for example until the form
@@ -162,17 +179,40 @@ jobs:
       # request can be older than what is running, and would never go live. So it
       # gets the date of the merge. Not the current time: of two merges shortly
       # after each other, the older one can finish last and would win.
+      #
+      # Date and commit are entered in the archive itself. podman would have to
+      # unpack and pack the whole image for that.
       - name: Date the image as of the merge
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          merged=$(gh api "repos/$REPO/commits/$GITHUB_SHA" --jq '.commit.committer.date | fromdate')
-          podman load --input image.tar
-          echo 'FROM localhost/solaar-web:e2e' |
-            podman build --pull=never --timestamp "$merged" --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag localhost/solaar-web:release -
-          podman inspect --format '{{.Created}}' localhost/solaar-web:e2e localhost/solaar-web:release
-          podman save --format oci-archive --output release.tar localhost/solaar-web:release
+          merged=$(gh api "repos/$REPO/commits/$GITHUB_SHA" --jq .commit.committer.date)
+          mkdir release
+          tar --extract --file image.tar --directory release
+          cd release
+          # Each file is named after its checksum, and the next one refers to it:
+          # index.json > manifest > config. Prints checksum and size of the new file.
+          store() {
+            cat >new
+            sum=$(sha256sum new | cut -d' ' -f1) size=$(stat --format %s new)
+            mv new "blobs/sha256/$sum"
+            echo "sha256:$sum $size"
+          }
+          blob() { echo "blobs/sha256/${1#sha256:}"; }
+          manifest=$(blob "$(jq -er '.manifests[0].digest' index.json)")
+          config=$(blob "$(jq -er .config.digest "$manifest")")
+          echo "built $(jq -er .created "$config"), merged $merged"
+          read -r digest size < <(jq -c --arg date "$merged" --arg commit "$GITHUB_SHA" '
+            .created = $date
+            | .config.Labels["org.opencontainers.image.revision"] = $commit' "$config" | store)
+          read -r digest size < <(jq -c --arg digest "$digest" --argjson size "$size" '
+            .config.digest = $digest | .config.size = $size' "$manifest" | store)
+          jq -c --arg digest "$digest" --argjson size "$size" '
+            .manifests[0].digest = $digest | .manifests[0].size = $size' index.json >new
+          mv new index.json
+          # Fails if anything does not fit together.
+          skopeo inspect --format 'dated {{.Created}}, commit {{index .Labels "org.opencontainers.image.revision"}}' oci:.
       - name: Push the image to Harbor
         env:
           TARGET: harbor.oetiker.ch/solaar/website
@@ -183,4 +223,4 @@ jobs:
           # The cluster picks up tags of the form edge-<commit> by itself.
           # Not "podman push": it uploads all layers again, six at a time, and the
           # proxy in front of Harbor answers 403. This one skips what is there.
-          skopeo copy oci-archive:release.tar "docker://$TARGET:edge-${GITHUB_SHA::7}"
+          skopeo copy oci:release "docker://$TARGET:edge-${GITHUB_SHA::7}"
