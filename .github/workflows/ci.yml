@@ -92,8 +92,10 @@ jobs:
           pnpm install --frozen-lockfile
           start types pnpm check
           start unit pnpm test
-          # Only the browser without a window; the tests use no other.
-          start browser pnpm exec playwright install --with-deps --only-shell chromium
+          # Only the browser without a window; the tests use no other. Without
+          # --with-deps: the runner has all libraries it needs, and the fonts that
+          # option adds took up to five minutes to download.
+          start browser pnpm exec playwright install --only-shell chromium
           failed=
           for name in types unit browser image; do
             wait "${pids[$name]}" || failed="$failed $name"
