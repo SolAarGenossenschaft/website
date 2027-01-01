@@ -48,11 +48,6 @@ jobs:
     if: ${{ !cancelled() && !needs.reuse.outputs.run }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        workers: [4, 6, 8]
-        round: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,7 +87,7 @@ jobs:
           fi
       # More workers than cores: many tests only wait, for example until the form
       # is no longer taken for one that a robot sent.
-      - run: pnpm test:e2e --workers=${{ matrix.workers }}
+      - run: pnpm test:e2e --workers=6
       - name: The website stops by itself when told to
         run: |
           podman stop --time 25 solaar-e2e-web
@@ -103,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report-${{ matrix.workers }}-${{ matrix.round }}
+          name: playwright-report
           path: |
             playwright-report
             test-results
@@ -118,7 +113,7 @@ jobs:
           echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: measure-${{ matrix.workers }}-${{ matrix.round }}
+          name: image-${{ steps.save.outputs.tree }}
           path: image.tar
           if-no-files-found: error
           compression-level: 0
